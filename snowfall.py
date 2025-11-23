@@ -12,19 +12,29 @@ import simple_draw as sd
 COUNT_NEW_SNOWFLAKES = 5  # number of new snowflakes
 X_MAX = 1200  # max wight in pixels of the drawing window
 Y_MAX = 700  # max high in pixels of the drawing windows
+
+# delta to change snowflakes coordinates
+X_LEFT_SHIFTING = -30
+X_RIGHT_SHIFTING = 30
+MIN_Y_FALLS = 20
+MAX_Y_FALLS = 100
 sd.resolution = (X_MAX, Y_MAX)
+
+X_SPAWN_DELTA = 10
+Y_SPAWN_DELTA = 80
+
+MIN_SIZEOF_SNOWFLAKES = 10
+MAX_SIZEOF_SNOWFLAKES = 20
+
+FALLING_SPEED = 1 # 1 - 10, where 1 -is the minimum of speed and 10 is the maximum of speed
 
 
 def create_new_snowflakes_coords(count_snowflakes: int) -> list[(int, int, int)]:
     list_coords = []
-    x_range_min = 10
-    x_range_max = X_MAX - 10
-    y_range_min = Y_MAX - 80
-    y_range_max = y_range_min + 80
     for _ in range(count_snowflakes):
-        x = sd.random_number(x_range_min, x_range_max)
-        y = sd.random_number(y_range_min, y_range_max)
-        list_coords.append([sd.random_number(10, 20), x, y])
+        x = sd.random_number(X_SPAWN_DELTA, X_MAX - X_SPAWN_DELTA)
+        y = sd.random_number(Y_MAX - Y_SPAWN_DELTA, Y_MAX)
+        list_coords.append([sd.random_number(MIN_SIZEOF_SNOWFLAKES, MAX_SIZEOF_SNOWFLAKES), x, y])
     return list_coords
 
 
@@ -38,15 +48,12 @@ def draw_snowflakes(count_snowflakes: int, coords: list, color: tuple[int, int, 
 
 def fall_snowflake(list_coord: list) -> list:
     ret_list = list_coord
-    i = 0
-    while i < len(ret_list):
-        if ret_list[i][2] < 100:
-            ret_list.remove(ret_list[i])
-            ret_list.extend(create_new_snowflakes_coords(1))
+    for i in range(len(ret_list)):
+        if ret_list[i][2] > MAX_Y_FALLS:
+            ret_list[i][1] += sd.random_number(X_LEFT_SHIFTING, X_RIGHT_SHIFTING)
+            ret_list[i][2] -= sd.random_number(MIN_Y_FALLS, MAX_Y_FALLS)
         else:
-            ret_list[i][1] += sd.random_number(-30, 30)
-            ret_list[i][2] -= sd.random_number(20, 100)
-            i += 1
+            ret_list[i][2] = ret_list[i][0]
     return ret_list
 
 
@@ -58,14 +65,14 @@ if __name__ == "__main__":
     sd.start_drawing()
     # behavior of snowfall
     while True:
-        if iteration == 10:
+        if iteration == 2:
             iteration = 0
             list_snowflakes_coord.extend(create_new_snowflakes_coords(COUNT_NEW_SNOWFLAKES))
         count_of_snow_flakes = len(list_snowflakes_coord)
 
         draw_snowflakes(count_of_snow_flakes, list_snowflakes_coord, sd.COLOR_WHITE)
         sd.finish_drawing()
-        sd.sleep(0.5)
+        sd.sleep(1/FALLING_SPEED)
         draw_snowflakes(count_of_snow_flakes, list_snowflakes_coord, sd.background_color)
         list_snowflakes_coord = fall_snowflake(list_snowflakes_coord)
         if sd.user_want_exit():
