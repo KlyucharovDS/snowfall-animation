@@ -3,7 +3,6 @@
     To run this code, you need to install the simple_draw library by entering the following command in the terminal:
         pip install simple_draw
 """
-from typing import Final
 import simple_draw as sd
 from text_showing import Text
 
@@ -25,13 +24,6 @@ MIN_SIZEOF_SNOWFLAKES = 10
 MAX_SIZEOF_SNOWFLAKES = 20
 
 FALLING_SPEED = 4  # 1 - 10, where 1- is the minimum of speed and 10 - is the maximum of speed
-
-# --- Константы для текста ---
-TEXT_COLOR = sd.COLOR_YELLOW
-LETTER_HEIGHT = 50
-LETTER_WIDTH = 30
-LETTER_SPACING = 15  # Расстояние между буквами
-LINE_SPACING = 80    # Расстояние между строками
 
 def create_new_snowflakes_coords(count_snowflakes: int) -> list[(int, int, int)]:
     list_coords = []
@@ -63,9 +55,9 @@ def fall_snowflake(list_coord: list) -> list:
 if __name__ == "__main__":
     list_snowflakes_coord = create_new_snowflakes_coords(COUNT_NEW_SNOWFLAKES)
     iteration = 0
-    show_text = Text("Happy New\nYear\n My Friends!", X_MAX, Y_MAX)
+    show_text = Text("Let's it snow...", X_MAX, Y_MAX,sd.COLOR_YELLOW, sd.background_color )
 
-    while len(list_snowflakes_coord) < MAX_SNOWFLAKES_TO_PAUSE:
+    while len(list_snowflakes_coord) < 40: #MAX_SNOWFLAKES_TO_PAUSE:
         sd.clear_screen()
         sd.start_drawing()
         show_text.show()
@@ -79,4 +71,9 @@ if __name__ == "__main__":
         if sd.user_want_exit():
             break
         iteration += 1
+    sd.start_drawing()
+    show_text.hide_text()
+    show_text.text = "Happy New\nYear\n My Friends!"
+    show_text.show()
+    sd.finish_drawing()
     sd.pause()
