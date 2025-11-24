@@ -3,7 +3,9 @@
     To run this code, you need to install the simple_draw library by entering the following command in the terminal:
         pip install simple_draw
 """
+from typing import Final
 import simple_draw as sd
+from text_showing import Text
 
 COUNT_NEW_SNOWFLAKES = 3
 MAX_SNOWFLAKES_TO_PAUSE = 150
@@ -58,94 +60,15 @@ def fall_snowflake(list_coord: list) -> list:
             ret_list[i][2] = ret_list[i][0]
     return ret_list
 
-
-# ------------------- Inscription --------------------------
-def draw_vector_letter(char: str, start_x: int, start_y: int, color: tuple)-> None:
-    w = LETTER_WIDTH
-    h = LETTER_HEIGHT
-
-    patterns = {
-        'H': [
-            [(0, 0), (0, 1)],
-            [(1, 0), (1, 1)],
-            [(0, 0.5), (1, 0.5)]
-        ],
-        'A': [
-            [(0, 0), (0.5, 1), (1, 0)],
-            [(0.25, 0.4), (0.75, 0.4)]
-        ],
-        'P': [
-            [(0, 0), (0, 1), (1, 1), (1, 0.5), (0, 0.5)]
-        ],
-        'Y': [
-            [(0, 1), (0.5, 0.5)],
-            [(1, 1), (0.5, 0.5)],
-            [(0.5, 0.5), (0.5, 0)]
-        ],
-        'N': [
-            [(0, 0), (0, 1), (1, 0), (1, 1)]
-        ],
-        'E': [
-            [(1, 0), (0, 0), (0, 1), (1, 1)],
-            [(0, 0.5), (1, 0.5)]
-        ],
-        'W': [
-            [(0, 1), (0.2, 0), (0.5, 0.8), (0.8, 0), (1, 1)]
-        ],
-        'R': [
-            [(0, 0), (0, 1), (1, 1), (1, 0.5), (0, 0.5)],
-            [(0.2, 0.5), (1, 0)]
-        ],
-        '!': [
-            [(0.5, 0.3), (0.5, 1)],
-            [(0.5, 0), (0.5, 0.1)]
-        ],
-        ' ': []
-    }
-
-    strokes = patterns.get(char.upper(), [])
-
-    for stroke in strokes:
-        points = []
-        for nx, ny in stroke:
-            px = start_x + int(nx * w)
-            py = start_y + int(ny * h)
-            points.append(sd.get_point(px, py))
-
-        if len(points) > 1:
-            sd.lines(points, color=color, closed=False, width=3)
-
-
-def draw_string_custom(text: str, x: int, y: int, color: tuple)-> None:
-    current_x = x
-    for char in text:
-        draw_vector_letter(char, current_x, y, color)
-        current_x += LETTER_WIDTH + LETTER_SPACING
-
-
-def show_happy_new_year() -> None:
-
-    line_1 = "HAPPY NEW"
-    total_width_line2 = (len(line_1) * LETTER_WIDTH) + ((len(line_1) - 1) * LETTER_SPACING)
-    x1_start = (X_MAX - total_width_line2) // 2
-    y1_start = Y_MAX // 2 + 50
-    draw_string_custom(line_1, x1_start, y1_start, TEXT_COLOR)
-
-    line_2 = "YEAR!"
-    total_width_line2 = (len(line_2) * LETTER_WIDTH) + ((len(line_2) - 1) * LETTER_SPACING)
-    x2_start = (X_MAX - total_width_line2) // 2
-    y2_start = y1_start - LINE_SPACING
-    draw_string_custom(line_2, x2_start, y2_start, TEXT_COLOR)
-#-----------------------------------------------------------
-
-
 if __name__ == "__main__":
     list_snowflakes_coord = create_new_snowflakes_coords(COUNT_NEW_SNOWFLAKES)
     iteration = 0
+    show_text = Text("Happy New\nYear\n My Friends!", X_MAX, Y_MAX)
+
     while len(list_snowflakes_coord) < MAX_SNOWFLAKES_TO_PAUSE:
         sd.clear_screen()
-        show_happy_new_year() # need to finish this procedure!
         sd.start_drawing()
+        show_text.show()
         if iteration == 2:
             iteration = 0
             list_snowflakes_coord.extend(create_new_snowflakes_coords(COUNT_NEW_SNOWFLAKES))
